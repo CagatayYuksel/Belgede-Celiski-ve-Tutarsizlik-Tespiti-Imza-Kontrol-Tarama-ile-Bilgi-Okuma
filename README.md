@@ -1,0 +1,1 @@
+# Belgede-eli-ki-ve-Tutars-zl-k-Tespiti-mza-Kontrol-Tarama-ile-Bilgi-Okuma
