@@ -1,0 +1,25 @@
+[project]
+name = "belge-celiski"
+version = "0.1.0"
+description = "Türkçe resmi belgelerde çelişki ve tutarsızlık tespiti"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "pydantic>=2",
+    "fastapi",
+    "uvicorn",
+    "sqlalchemy>=2",
+    "streamlit",
+    "httpx",
+    "pypdfium2",
+    "pillow",
+    "python-multipart",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["contracts", "vision", "nlp", "backend", "ui"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
