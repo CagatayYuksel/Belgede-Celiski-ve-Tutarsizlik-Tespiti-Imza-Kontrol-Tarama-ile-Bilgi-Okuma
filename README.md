@@ -21,6 +21,21 @@ Bu proje; belgelerdeki çelişki ve tutarsızlıkların tespit edilmesi, imza ko
 
 Belge inceleme süreçlerini otomatikleştirmek, manuel kontrol ihtiyacını azaltmak ve belgelerdeki bilgi tutarsızlıklarının daha hızlı tespit edilmesini sağlamak.
 
+## ⚙️ Kurulum
+
+Gerekenler: **Python 3.11 veya 3.12** ve **Git**. Komutlar Windows PowerShell içindir.
+
+```powershell
+git clone https://github.com/CagatayYuksel/Belgede-Celiski-ve-Tutarsizlik-Tespiti-Imza-Kontrol-Tarama-ile-Bilgi-Okuma.git
+cd Belgede-Celiski-ve-Tutarsizlik-Tespiti-Imza-Kontrol-Tarama-ile-Bilgi-Okuma
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+python -m pytest -v
+```
+
+Her yeni terminalde önce sanal ortamı etkinleştirin (`.\.venv\Scripts\Activate.ps1`).
+
 ## 📌 Proje Durumu
 
 Geliştirme aşamasındadır.
