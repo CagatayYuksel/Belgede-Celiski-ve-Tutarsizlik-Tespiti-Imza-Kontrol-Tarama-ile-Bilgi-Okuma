@@ -58,9 +58,39 @@ Bu protokol veri içindir. Sistem çelişki bildirirken iki seviye kullanır:
 - **Kesin çelişki:** İki cümlenin ortak bir konusu (varlığı) var ve değerleri farklı.
 - **Olası çelişki:** Değerler farklı ama ortak konu kesin değil; düşük güvenle, "bakmanız önerilir" diye gösterilir.
 
-## 6. Açık maddeler (karar bekliyor)
+## 6. Kapsam ve üretim (kararlaştırıldı)
 
-- 1.500 çiftin nasıl üretileceği (şablon, elle yazma, karışık) ve dağılımı (etiket ve tür başına kaç çift).
+**Belge türleri.** Çiftler altı belge türünden gelir ve eşit dağıtılır (her türden yaklaşık 250 çift):
+
+| Grup | Belge türü |
+|---|---|
+| Sözleşme | Kira sözleşmesi |
+| Sözleşme | İş sözleşmesi |
+| Sözleşme | Hizmet veya satış sözleşmesi |
+| Dilekçe | Dilekçe (talep, itiraz, şikâyet) |
+| Form | Başvuru formu |
+| Form | Tutanak veya taahhütname |
+
+Raporlarda "tüm belgeler" yerine "altı belge türü" denir.
+
+**Boyut.** Çekirdek set 1.500 çifttir (projenin taahhüdü, alt sınır). Fazlası "ek eğitim verisi" olarak ayrı raporlanır; 1.500'ün içine karıştırılmaz.
+
+**Üretim yöntemi: karışık.**
+
+| Parça | Çift | Nasıl |
+|---|---|---|
+| Eğitim | 1.050 | Büyük kısmı şablonla, bir kısmı elle |
+| Doğrulama | 225 | Karışık |
+| Test | 225 | Tamamen elle yazılmış, hiçbir şablondan değil |
+
+- Şablonla üretilen her çifte bir `template_id` verilir; aynı şablondan çıkan çiftler hem eğitimde hem testte bulunmaz.
+- Test seti sabittir; sonradan ek veri eklense bile test setine dokunulmaz.
+- Her bölümde üç etiket ve dört çelişki türü dengeli dağıtılır (sayılar yazarken netleşecek).
+
+## 7. Açık maddeler (karar bekliyor)
+
+- Etiket ve tür başına kesin çift sayıları.
 - Kaç kişinin etiketleyeceği ve Kappa'nın nasıl ölçüleceği.
+- İsteğe bağlı: bir belge türünü eğitimde hiç kullanmadan test için ayırmak.
 - Olumsuzluk, "en az / en fazla", "hariç / dışında" gibi ifadeler için ek kurallar.
 - Ön ince ayar verisi ve lisansı (plan: SNLI-TR / MultiNLI-TR alt örneklemi).
