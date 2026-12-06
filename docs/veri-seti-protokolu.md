@@ -87,9 +87,37 @@ Raporlarda "tüm belgeler" yerine "altı belge türü" denir.
 - Test seti sabittir; sonradan ek veri eklense bile test setine dokunulmaz.
 - Her bölümde üç etiket ve dört çelişki türü dengeli dağıtılır (sayılar yazarken netleşecek).
 
-## 7. Açık maddeler (karar bekliyor)
+## 7. Dağılım (kararlaştırıldı)
 
-- Etiket ve tür başına kesin çift sayıları.
+**Etiket ve bölüm.** Etiketler eşit (1:1:1) dağıtılır:
+
+| Bölüm | Toplam | Çelişki | İçerme | Nötr |
+|---|---|---|---|---|
+| Eğitim | 1.050 | 350 | 350 | 350 |
+| Doğrulama | 225 | 75 | 75 | 75 |
+| Test (elle) | 225 | 75 | 75 | 75 |
+| **Toplam** | **1.500** | **500** | **500** | **500** |
+
+**Çelişki türü.** Çelişkiler dört türe eşit bölünür (her türden yaklaşık 125):
+
+| Bölüm | Çelişki | Sayısal | Tarihsel | Kiplik | Anlamsal |
+|---|---|---|---|---|---|
+| Eğitim | 350 | ~88 | ~88 | ~87 | ~87 |
+| Doğrulama | 75 | ~19 | ~19 | ~19 | ~18 |
+| Test | 75 | ~19 | ~19 | ~19 | ~18 |
+
+**Belge türü.** Her belge türü yaklaşık 250 çift alır. Test setinde bu, belge türü başına yaklaşık 38 elle yazılmış çifttir (her etiketten ~12-13).
+
+**Zor nötr ve zor içerme.** Modelin "aynı konu = nötr değil" kısayolunu öğrenmemesi için:
+- Nötr çiftlerin yarısı **aynı konuda** olup bilgi eklemeyen cümlelerdir. Örnek: "Kira her ayın 15'inde ödenir." / "Kira banka havalesiyle ödenir."
+- İçerme çiftlerinin yarısı, A ile B yer değiştirince nötr olan çiftlerdir (yön kuralını sınar).
+
+**Belirsiz set.** Belirsiz çiftler 1.500'ün dışındadır; yaklaşık **100 çift**, yalnızca ölçüm için.
+
+**Test setinin sınırı.** 1:1:1 dengeli test, gerçek belgelerde çelişkinin ne kadar nadir olduğunu göstermez. Planda 100 belge üzerinde gerçek dağılımla ayrıca ölçüm yapılır. Raporda bu iki ölçüm ayrı yazılır.
+
+## 8. Açık maddeler (karar bekliyor)
+
 - Kaç kişinin etiketleyeceği ve Kappa'nın nasıl ölçüleceği.
 - İsteğe bağlı: bir belge türünü eğitimde hiç kullanmadan test için ayırmak.
 - Olumsuzluk, "en az / en fazla", "hariç / dışında" gibi ifadeler için ek kurallar.
