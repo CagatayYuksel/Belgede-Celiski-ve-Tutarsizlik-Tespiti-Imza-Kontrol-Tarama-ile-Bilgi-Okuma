@@ -116,9 +116,18 @@ Raporlarda "tüm belgeler" yerine "altı belge türü" denir.
 
 **Test setinin sınırı.** 1:1:1 dengeli test, gerçek belgelerde çelişkinin ne kadar nadir olduğunu göstermez. Planda 100 belge üzerinde gerçek dağılımla ayrıca ölçüm yapılır. Raporda bu iki ölçüm ayrı yazılır.
 
-## 8. Açık maddeler (karar bekliyor)
+## 8. Etiketleme ve Kappa (kararlaştırıldı)
 
-- Kaç kişinin etiketleyeceği ve Kappa'nın nasıl ölçüleceği.
+- **Şablon çiftleri:** Etiket üretimde belli. Yaklaşık 150'si bir kişi tarafından gözden geçirilir (şablon doğru etiket veriyor mu).
+- **Elle yazılan çiftler:** Yazan kişi etiketlemez. Etiketleyiciler: bir **dış kişi**, **Serra veya Okan'dan biri** ve yalnızca ilk ikisi farklı dediğinde karar veren **üçüncü bir kişi**.
+- **Kapsam:** Test setinin tamamı (225) ve elle yazılan eğitim/doğrulama çiftlerinden yaklaşık 150'lik bir örnek.
+- **Deneme turu:** İlk 50 çift etiketlenir ve Kappa'ya bakılır. Hedefin (0,80) altındaysa kurallar ve kılavuz düzeltilir, deneme tekrarlanır.
+- **Anlaşmazlık:** Çoğunluk kazanır. Çoğunluk yoksa çift "belirsiz" sete gider.
+- **Ölçüm:** Kappa üç şey için ayrı hesaplanır: etiket, çelişki türü ve net/belirsiz bayrağı. İki etiketleyici için Cohen Kappa, üç için Fleiss Kappa. Hedef Kappa ≥ 0,80.
+- **Raporlama:** Serra veya Okan projeyi bildiği için tam bağımsız sayılmaz; bu sınırlılık raporda yazılır.
+- Etiketleyiciye [etiketleyici kılavuzu](etiketleyici-kilavuzu.md) verilir.
+
+## 9. Açık maddeler (karar bekliyor)
 - İsteğe bağlı: bir belge türünü eğitimde hiç kullanmadan test için ayırmak.
 - Olumsuzluk, "en az / en fazla", "hariç / dışında" gibi ifadeler için ek kurallar.
 - Ön ince ayar verisi ve lisansı (plan: SNLI-TR / MultiNLI-TR alt örneklemi).
