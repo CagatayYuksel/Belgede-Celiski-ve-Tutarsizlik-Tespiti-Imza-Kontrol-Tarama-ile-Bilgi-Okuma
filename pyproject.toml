@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+vision = ["opencv-python-headless", "numpy", "pytesseract"]
 
 [tool.setuptools]
 packages = ["contracts", "vision", "nlp", "backend", "ui"]
