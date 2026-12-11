@@ -1,9 +1,31 @@
+
+# Python sanal ortamları
 .venv/
+.venv-1/
+venv/
+
+# Python cache
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Veritabanı
 *.db
 data/
+
+# Ortam değişkenleri
 .env
+.env.*
+
+# Python paket metadata
 *.egg-info/
+
+# Yüklenen belgeler
+uploads/
+
+# IDE
+.vscode/
+.idea/
+
+# TÜBİTAK başvuru formu
 TUBITAK_2209A_2026_Basvuru_Formu*.docx

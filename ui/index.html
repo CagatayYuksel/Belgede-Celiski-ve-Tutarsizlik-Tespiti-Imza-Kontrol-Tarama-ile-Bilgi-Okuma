@@ -1,0 +1,667 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Çelişki Tarayıcı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Düzen: solda analiz geçmişi, ortada üstte belge yükleme + altta bulgu listesi, sağ altta yuvarlak buton ve belgeye soru soran ayrı sohbet */
+:root{
+  --bg:#f3f5f5; --surface:#ffffff; --side:#e9eeee; --line:#d5dddd;
+  --fg:#16211f; --muted:#5d6e6b; --accent:#0f6e66; --accent-fg:#ffffff;
+  --accent-soft:#d9eeea; --user:#16211f; --user-fg:#f3f5f5;
+  --crit:#b3352b; --crit-soft:#f8dedb; --warn:#8a5a00; --warn-soft:#f6e8c8; --info:#1f5d9e; --info-soft:#dbe8f6;
+  --hl:#fbe3a1; --hl-fg:#3b2a00;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --shadow:0 10px 30px rgba(18,40,36,.16);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1716; --surface:#16211f; --side:#121c1a; --line:#27373a;
+  --fg:#e6eeec; --muted:#8fa3a0; --accent:#3cb8aa; --accent-fg:#06211e;
+  --accent-soft:#183733; --user:#e6eeec; --user-fg:#0f1716;
+  --crit:#f08a80; --crit-soft:#3d1f1c; --warn:#e9be62; --warn-soft:#38290b; --info:#82b4ee; --info-soft:#14283f;
+  --hl:#5a4510; --hl-fg:#ffeab0;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1716; --surface:#16211f; --side:#121c1a; --line:#27373a;
+  --fg:#e6eeec; --muted:#8fa3a0; --accent:#3cb8aa; --accent-fg:#06211e;
+  --accent-soft:#183733; --user:#e6eeec; --user-fg:#0f1716;
+  --crit:#f08a80; --crit-soft:#3d1f1c; --warn:#e9be62; --warn-soft:#38290b; --info:#82b4ee; --info-soft:#14283f;
+  --hl:#5a4510; --hl-fg:#ffeab0;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);height:100%}
+
+/* Sol: geçmiş */
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;
+  padding:16px 16px 12px max(16px,env(safe-area-inset-left,0px))}
+.brand{font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:-.01em;margin:2px 0 14px}
+.new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px 12px;border-radius:10px;
+  border:1px solid var(--line);background:var(--surface);font-weight:600}
+.new:hover{border-color:var(--accent)}
+.label{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.hist{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.hist button{display:flex;flex-direction:column;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:8px;min-width:0}
+.hist button:hover{background:var(--surface)}
+.hist button[aria-current="true"]{background:var(--accent-soft)}
+.hist .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.hist button[aria-current="true"] .n{font-weight:600}
+.hist .m{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.side-foot{font-size:12px;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}
+
+/* Orta */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;
+  padding:14px max(16px,env(safe-area-inset-right,0px)) 14px 20px;gap:14px}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-family:var(--f-display);font-size:20px;margin:0;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.iconbtn:hover{border-color:var(--accent)}
+.menu{display:none}
+
+.drop{border:1.5px dashed var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.drop-ico{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.drop-txt{flex:1;min-width:180px}
+.drop-txt strong{display:block}
+.drop-txt span{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:600;background:var(--accent);color:var(--accent-fg)}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--accent);filter:none}
+.file-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.file{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:5px 6px 5px 5px;background:var(--bg)}
+.ext{width:34px;height:34px;border-radius:7px;background:var(--accent-soft);flex:none;display:grid;place-items:center;
+  font-family:var(--f-mono);font-size:10px;color:var(--accent);text-transform:uppercase}
+.fname{min-width:0;font-size:13px}
+.fname b{display:block;font-weight:500;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fname i{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.rm{border:0;background:none;width:24px;height:24px;border-radius:6px;color:var(--muted);display:grid;place-items:center;flex:none}
+.rm:hover{background:var(--line);color:var(--crit)}
+#run{margin-left:auto}
+
+/* Sonuçlar */
+.results{flex:1;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.res-head{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.res-head .t{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 11px;font-size:13px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.stats{display:flex;gap:6px 22px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.stats b{font-family:var(--f-mono);font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}
+.list{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:360px}
+.empty b{display:block;font-family:var(--f-display);font-size:18px;color:var(--fg);margin-bottom:4px}
+
+.prog{margin:auto;width:min(420px,100%);display:flex;flex-direction:column;gap:10px;list-style:none;padding:0}
+.prog li{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.prog li .d{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.prog li.run{color:var(--fg)}
+.prog li.run .d{border-color:var(--accent);border-top-color:transparent;animation:spin .8s linear infinite}
+.prog li.done{color:var(--fg)}
+.prog li.done .d{background:var(--accent);border-color:var(--accent)}
+.prog li.done .d::after{content:"";width:5px;height:9px;border:solid var(--accent-fg);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.f{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.f-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;text-align:left;background:none;border:0;padding:10px 12px}
+.f-head:hover{background:var(--accent-soft)}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.contradiction{background:var(--crit-soft);color:var(--crit)}
+.pill.numeric,.pill.date{background:var(--warn-soft);color:var(--warn)}
+.pill.entity{background:var(--info-soft);color:var(--info)}
+.f-sum{flex:1;min-width:160px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums}
+.meter i{display:block;width:70px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter i span{display:block;height:100%;background:var(--crit)}
+.meter.mid i span{background:var(--warn)}
+.chev{transition:transform .15s;color:var(--muted)}
+.f-head[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.f-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+.f-body[hidden]{display:none!important}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.q .loc{display:block;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-bottom:4px}
+.q p{margin:0;overflow-wrap:anywhere}
+mark{background:var(--hl);color:var(--hl-fg);border-radius:3px;padding:0 2px}
+.why{font-size:13px;color:var(--muted);margin:0}
+.why b{color:var(--fg);font-weight:600}
+
+/* Ek sohbet */
+.fab{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;
+  box-shadow:var(--shadow);z-index:30;transition:transform .15s}
+.fab:hover{transform:scale(1.06)}
+.fab svg{grid-area:1/1;transition:opacity .15s,transform .15s}
+.fab .x{opacity:0;transform:rotate(-90deg)}
+.fab[aria-expanded="true"] .x{opacity:1;transform:none}
+.fab[aria-expanded="true"] .c{opacity:0}
+.mini{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));
+  width:min(380px,calc(100vw - 32px));height:min(520px,calc(100% - 120px));background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;z-index:29}
+.mini[hidden]{display:none!important}
+.mini-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.mini-head b{font-family:var(--f-display);flex:1}
+.msgs{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:90%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.msg.user{align-self:flex-end;background:var(--user);color:var(--user-fg);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.typing{color:var(--muted)}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line)}
+.composer textarea{flex:1;min-width:0;resize:none;max-height:120px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px}
+.send{height:40px;padding:0 16px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-fg);font-weight:600;flex:none}
+.send:hover{filter:brightness(1.08)}
+
+.scrim{display:none}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:40;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--shadow)}
+  .side.open{transform:none}
+  .scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .menu{display:grid}
+  .main{padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .fname b{max-width:150px}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .meter i{width:48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:1.6s!important}}
+</style>
+
+<div class="app">
+  <aside class="side" id="side" aria-label="Analiz geçmişi">
+    <div class="brand">Çelişki Tarayıcı</div>
+    <button class="new" id="newBtn" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Yeni analiz
+    </button>
+    <div class="label">Geçmiş analizler</div>
+    <ul class="hist" id="hist"></ul>
+    <div class="side-foot">FastAPI belge yükleme ve işlem durumu servisine bağlı.</div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="top">
+      <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Geçmişi aç">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <h1 id="title">Yeni analiz</h1>
+      <button class="iconbtn" id="themeBtn" type="button" aria-label="Temayı değiştir">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+
+    <section class="drop" id="drop" aria-label="Belge yükleme">
+      <div class="drop-row">
+        <div class="drop-ico">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        </div>
+        <div class="drop-txt"><strong>Analiz edilecek belgeyi yükle</strong><span>Sürükleyip bırak ya da seç. PDF, Word ve metin dosyaları.</span></div>
+        <button class="btn ghost" id="pick" type="button">Belge seç</button>
+        <input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg" hidden>
+      </div>
+      <div class="file-row" id="fileRow" hidden>
+        <div class="file"><span class="ext" id="fExt"></span><div class="fname"><b id="fName"></b><i id="fSize"></i></div>
+          <button class="rm" id="fRm" type="button" aria-label="Belgeyi kaldır"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <button class="btn" id="run" type="button">Analizi başlat</button>
+      </div>
+    </section>
+
+    <section class="results" aria-label="Analiz sonuçları">
+      <div class="res-head">
+        <span class="t">Bulgular</span>
+        <div class="chips" id="chips" role="group" aria-label="Bulgu türü filtresi"></div>
+      </div>
+      <div class="stats" id="stats" hidden></div>
+      <div class="list" id="list" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
+<button class="fab" id="fab" type="button" aria-expanded="false" aria-controls="mini" aria-label="Belge sohbetini aç">
+  <svg class="c" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+  <svg class="x" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button>
+
+<section class="mini" id="mini" hidden aria-label="Belge sohbeti">
+  <div class="mini-head"><span class="dot"></span><b>Belgeye sor</b><span style="font-size:12px;color:var(--muted)">Ayrı sohbet</span></div>
+  <div class="msgs" id="miniMsgs" aria-live="polite"></div>
+  <form class="composer" id="miniForm">
+    <textarea id="miniInput" rows="1" placeholder="Seçili analiz hakkında bir şey sor…" aria-label="Mesaj"></textarea>
+    <button class="send" type="submit">Gönder</button>
+  </form>
+</section>
+
+<script>
+(function(){
+  /*
+   * FastAPI bağlantısı
+   * Varsayılan adres: http://127.0.0.1:8000
+   * Kullanılan mevcut uç noktalar:
+   * POST   /documents/
+   * GET    /documents/
+   * GET    /documents/{document_id}
+   * DELETE /documents/{document_id}
+   *
+   * OCR / BERT / imza analizi henüz backend'e bağlanmadığı için
+   * bu arayüz analiz sonucu veya ilerleme yüzdesi uydurmaz.
+   */
+  var API_URL = "http://127.0.0.1:8000";
+  var MAX_FILE_SIZE = 20 * 1024 * 1024;
+  var ALLOWED_EXTENSIONS = ["pdf", "png", "jpg", "jpeg"];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var TYPES = {contradiction:"Çelişki", numeric:"Sayısal", date:"Tarih", entity:"İsim"};
+  var analyses = [];
+  var cur = null;
+  var file = null;
+  var filter = "all";
+  var running = false;
+  var pollTimer = null;
+
+  function el(tag, cls, text){
+    var node = document.createElement(tag);
+    if(cls) node.className = cls;
+    if(text != null) node.textContent = text;
+    return node;
+  }
+  function size(bytes){
+    return bytes < 1024 ? bytes+" B" :
+      bytes < 1048576 ? (bytes/1024).toFixed(0)+" KB" :
+      (bytes/1048576).toFixed(1)+" MB";
+  }
+  function formatDate(value){
+    if(!value) return "Tarih bilinmiyor";
+    var d = new Date(value);
+    return isNaN(d.getTime()) ? "Tarih bilinmiyor" :
+      d.toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"});
+  }
+  function api(path, options){
+    options = options || {};
+    return fetch(API_URL + path, options).then(function(response){
+      if(!response.ok){
+        return response.json().catch(function(){ return {}; }).then(function(data){
+          var detail = data.detail || data.message || ("Sunucu "+response.status+" döndürdü.");
+          throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+        });
+      }
+      if(response.status === 204) return null;
+      return response.json();
+    });
+  }
+  function normalizeDocument(item){
+    return {
+      id: item.id,
+      name: item.filename || item.name || ("Belge #"+item.id),
+      status: item.status || "queued",
+      signature_status: item.signature_status || "pending",
+      file_size: item.file_size || 0,
+      created_at: item.created_at || null,
+      jobs: item.jobs || [],
+      pages: item.pages || [],
+      sentences: item.sentences || [],
+      findings: [],
+      pairs: null
+    };
+  }
+  function latestJob(doc){
+    if(!doc.jobs || !doc.jobs.length) return null;
+    return doc.jobs[doc.jobs.length-1];
+  }
+  function statusLabel(status){
+    var labels = {
+      queued:"Sırada bekliyor",
+      processing:"İşleniyor",
+      completed:"İşlem tamamlandı",
+      failed:"İşlem başarısız",
+      pending:"Henüz kontrol edilmedi",
+      complete:"Tamamlandı",
+      missing:"Eksik imza alanı var"
+    };
+    return labels[status] || status || "Bilinmiyor";
+  }
+
+  /* Geçmiş */
+  function renderHist(){
+    var ul = $("hist");
+    ul.innerHTML = "";
+    if(!analyses.length){
+      var li = el("li","history-empty","Henüz yüklenmiş belge yok.");
+      ul.appendChild(li);
+      return;
+    }
+    analyses.forEach(function(a){
+      var li = el("li"), b = el("button");
+      b.type = "button";
+      b.appendChild(el("span","n",a.name));
+      b.appendChild(el("span","m",statusLabel(a.status)+" · "+formatDate(a.created_at)));
+      if(String(a.id) === String(cur)) b.setAttribute("aria-current","true");
+      b.onclick = function(){ show(a.id); closeSide(); };
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+  function byId(id){
+    return analyses.find(function(a){ return String(a.id) === String(id); });
+  }
+
+  /* Sonuç alanı */
+  function renderChips(a){
+    var chips = $("chips");
+    chips.innerHTML = "";
+    if(!a) return;
+    var b = el("span","chip","Analiz sonuçları, model bağlantısı tamamlandığında burada görünecek.");
+    chips.appendChild(b);
+  }
+  function emptyState(title, message){
+    var list = $("list");
+    list.innerHTML = "";
+    var box = el("div","empty");
+    box.appendChild(el("b",null,title));
+    box.appendChild(el("span",null,message));
+    list.appendChild(box);
+    $("stats").hidden = true;
+    renderChips(null);
+  }
+  function renderDocument(doc){
+    if(!doc) return;
+    $("title").textContent = doc.name;
+    var stats = $("stats");
+    stats.hidden = false;
+    stats.innerHTML = "";
+    [
+      ["Belge no",doc.id],
+      ["Dosya boyutu",doc.file_size ? size(doc.file_size) : "—"],
+      ["Durum",statusLabel(doc.status)],
+      ["İmza",statusLabel(doc.signature_status)]
+    ].forEach(function(pair){
+      var span = el("span");
+      span.appendChild(document.createTextNode(pair[0]+" "));
+      span.appendChild(el("b",null,String(pair[1])));
+      stats.appendChild(span);
+    });
+
+    renderChips(doc);
+    var list = $("list");
+    list.innerHTML = "";
+    var panel = el("div","empty");
+    var job = latestJob(doc);
+    var stage = job && job.stage ? job.stage : "waiting";
+    var heading = doc.status === "completed" ?
+      "Dosya backend'e ulaştı" :
+      doc.status === "failed" ? "İşlem başarısız oldu" :
+      doc.status === "processing" ? "Belge işleniyor" :
+      "Belge işlem kuyruğunda";
+    var detail = doc.status === "completed" ?
+      "Mevcut backend dosya yükleme ve iş durumunu yönetiyor. OCR, imza tespiti ve BERT çelişki sonuçları henüz analiz modüllerinden bu ekrana aktarılmıyor." :
+      doc.status === "failed" ?
+      ((job && job.error_message) || "İşlem sırasında bir hata oluştu.") :
+      "Backend iş durumunu güncellediğinde bu ekran otomatik yenilenecek.";
+    panel.appendChild(el("b",null,heading));
+    panel.appendChild(el("span",null,detail));
+    if(job && job.error_code) panel.appendChild(el("span","m","Hata kodu: "+job.error_code));
+    if(stage && stage !== "waiting") panel.appendChild(el("span","m","Aşama: "+stage));
+    list.appendChild(panel);
+  }
+  function show(id){
+    cur = id;
+    filter = "all";
+    resetUpload(false);
+    renderHist();
+    var doc = byId(id);
+    if(doc) renderDocument(doc);
+    resetMini();
+    refreshDetail(id);
+  }
+
+  /* Belge listesini backend'den al */
+  function loadDocuments(){
+    return api("/documents/").then(function(data){
+      var items = Array.isArray(data) ? data :
+        (data && (data.documents || data.items)) || [];
+      analyses = items.map(normalizeDocument);
+      renderHist();
+      if(cur != null && byId(cur)) renderDocument(byId(cur));
+      else if(analyses.length) show(analyses[0].id);
+      else {
+        cur = null;
+        $("title").textContent = "Yeni analiz";
+        emptyState("Henüz analiz yok","Bir PDF veya görsel belge yükle. Yüklenen belgeler burada listelenecek.");
+        resetMini();
+      }
+    }).catch(function(error){
+      emptyState("Backend'e bağlanılamadı",
+        error.message+" FastAPI sunucusunun http://127.0.0.1:8000 adresinde çalıştığını kontrol et.");
+    });
+  }
+  function refreshDetail(id){
+    if(id == null) return Promise.resolve();
+    return api("/documents/"+encodeURIComponent(id)).then(function(data){
+      var doc = normalizeDocument(data);
+      var index = analyses.findIndex(function(x){ return String(x.id) === String(id); });
+      if(index >= 0) analyses[index] = doc;
+      else analyses.unshift(doc);
+      renderHist();
+      if(String(cur) === String(id)) renderDocument(doc);
+      var active = doc.status === "queued" || doc.status === "processing";
+      if(active){
+        clearTimeout(pollTimer);
+        pollTimer = setTimeout(function(){ refreshDetail(id); },2000);
+      } else {
+        running = false;
+        $("run").disabled = !file;
+      }
+    }).catch(function(error){
+      if(String(cur) === String(id)) emptyState("Belge bilgisi alınamadı",error.message);
+      running = false;
+      $("run").disabled = !file;
+    });
+  }
+
+  /* Yükleme */
+  function resetUpload(clearView){
+    file = null;
+    $("fileInput").value = "";
+    $("fileRow").hidden = true;
+    $("run").disabled = true;
+    if(clearView){
+      cur = null;
+      $("title").textContent = "Yeni analiz";
+      emptyState("Henüz analiz yok","Bir belge yükle, işlem durumu burada görüntülenecek.");
+      renderHist();
+    }
+  }
+  function setFile(selected){
+    var ext = (selected.name.split(".").pop() || "").toLowerCase();
+    if(ALLOWED_EXTENSIONS.indexOf(ext) < 0){
+      alert("Yalnızca PDF, PNG, JPG ve JPEG dosyaları yüklenebilir.");
+      return;
+    }
+    if(selected.size > MAX_FILE_SIZE){
+      alert("Dosya boyutu 20 MB sınırını aşamaz.");
+      return;
+    }
+    file = selected;
+    $("fileRow").hidden = false;
+    $("fName").textContent = selected.name;
+    $("fName").title = selected.name;
+    $("fSize").textContent = size(selected.size);
+    $("fExt").textContent = ext.toUpperCase();
+    $("run").disabled = false;
+  }
+  $("pick").onclick = function(){ $("fileInput").click(); };
+  $("fileInput").onchange = function(e){
+    if(e.target.files[0]) setFile(e.target.files[0]);
+  };
+  $("fRm").onclick = function(){
+    file = null;
+    $("fileInput").value = "";
+    $("fileRow").hidden = true;
+    $("run").disabled = true;
+  };
+  var drop = $("drop");
+  ["dragenter","dragover"].forEach(function(name){
+    drop.addEventListener(name,function(e){
+      e.preventDefault();
+      drop.classList.add("over");
+    });
+  });
+  ["dragleave","drop"].forEach(function(name){
+    drop.addEventListener(name,function(e){
+      e.preventDefault();
+      drop.classList.remove("over");
+    });
+  });
+  drop.addEventListener("drop",function(e){
+    if(e.dataTransfer && e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+  });
+
+  /* Gerçek belge yükleme */
+  function progress(message){
+    var list = $("list");
+    list.innerHTML = "";
+    $("stats").hidden = true;
+    renderChips(null);
+    var box = el("div","empty");
+    box.appendChild(el("b",null,"Belge yükleniyor"));
+    box.appendChild(el("span",null,message || "Dosya FastAPI sunucusuna gönderiliyor."));
+    list.appendChild(box);
+  }
+  function fail(message){
+    running = false;
+    $("run").disabled = !file;
+    emptyState("Yükleme tamamlanamadı",message);
+  }
+  $("run").onclick = function(){
+    if(!file || running) return;
+    running = true;
+    $("run").disabled = true;
+    cur = null;
+    var selected = file;
+    $("title").textContent = selected.name;
+    progress("Dosya sunucuya gönderiliyor ve iş kuyruğuna ekleniyor.");
+    var form = new FormData();
+    form.append("file",selected);
+    api("/documents/",{method:"POST",body:form}).then(function(result){
+      var id = result.document_id || result.id;
+      if(id == null) throw new Error("Sunucu yanıtında document_id bulunamadı.");
+      var doc = normalizeDocument({
+        id:id,
+        filename:result.filename || selected.name,
+        status:result.status || "queued",
+        file_size:result.file_size || selected.size,
+        signature_status:"pending"
+      });
+      analyses = analyses.filter(function(x){ return String(x.id) !== String(id); });
+      analyses.unshift(doc);
+      cur = id;
+      file = null;
+      $("fileInput").value = "";
+      $("fileRow").hidden = true;
+      renderHist();
+      renderDocument(doc);
+      resetMini();
+      refreshDetail(id);
+    }).catch(function(error){
+      fail(error.message || "Sunucuya ulaşılamadı. FastAPI sunucusunu kontrol et.");
+    });
+  };
+
+  $("newBtn").onclick = function(){
+    if(running) return;
+    clearTimeout(pollTimer);
+    resetUpload(true);
+    resetMini();
+    closeSide();
+  };
+
+  /* Sohbet: backend'de /ask henüz bulunmadığı için sahte yanıt üretilmez. */
+  var mini = $("mini"), fab = $("fab");
+  function addMsg(role,text,cls){
+    var box = $("miniMsgs");
+    var empty = box.querySelector(".empty");
+    if(empty) empty.remove();
+    var message = el("div","msg "+role+(cls ? " "+cls : ""),text);
+    box.appendChild(message);
+    box.scrollTop = box.scrollHeight;
+    return message;
+  }
+  function resetMini(){
+    var box = $("miniMsgs");
+    if(!box) return;
+    box.innerHTML = "";
+    var doc = byId(cur);
+    var empty = el("div","empty");
+    empty.appendChild(el("b",null,doc ? doc.name : "Belge seçilmedi"));
+    empty.appendChild(el("span",null,
+      "Belgeye soru-cevap endpoint'i henüz backend'e eklenmedi. Bu özellik hazır olduğunda buradan kullanılabilecek."));
+    empty.style.margin = "auto";
+    empty.style.textAlign = "center";
+    empty.style.color = "var(--muted)";
+    box.appendChild(empty);
+  }
+  fab.onclick = function(){
+    var open = mini.hidden;
+    mini.hidden = !open;
+    fab.setAttribute("aria-expanded",String(open));
+    fab.setAttribute("aria-label",open ? "Belge sohbetini kapat" : "Belge sohbetini aç");
+    if(open) $("miniInput").focus();
+  };
+  $("miniForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var question = $("miniInput").value.trim();
+    if(!question) return;
+    $("miniInput").value = "";
+    $("miniInput").style.height = "auto";
+    addMsg("user",question);
+    addMsg("bot","Soru-cevap servisi henüz backend'e eklenmedi. Bu özellik bağlandığında belge içeriğine dayalı yanıt verilecek.");
+  });
+  $("miniInput").addEventListener("keydown",function(e){
+    if(e.key === "Enter" && !e.shiftKey){
+      e.preventDefault();
+      $("miniForm").requestSubmit();
+    }
+  });
+  $("miniInput").addEventListener("input",function(){
+    this.style.height = "auto";
+    this.style.height = Math.min(this.scrollHeight,120)+"px";
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key === "Escape" && !mini.hidden) fab.click();
+  });
+
+  /* Yardımcılar */
+  function closeSide(){
+    $("side").classList.remove("open");
+    $("scrim").classList.remove("show");
+  }
+  $("menuBtn").onclick = function(){
+    $("side").classList.add("open");
+    $("scrim").classList.add("show");
+  };
+  $("scrim").onclick = closeSide;
+  $("themeBtn").onclick = function(){
+    var root = document.documentElement;
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    root.setAttribute("data-theme",dark ? "light" : "dark");
+  };
+
+  resetMini();
+  loadDocuments();
+})();
+</script>
+
+</body></html>
